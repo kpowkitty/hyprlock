@@ -42,6 +42,7 @@ You need the following dependencies
 - wayland-client
 - wayland-protocols
 - xkbcommon
+- mpv (optional)
 
 Sometimes distro packages are missing required development files.
 Such distros usually offer development versions of library package - commonly suffixed with `-devel` or `-dev`.
@@ -53,6 +54,8 @@ Building:
 cmake --no-warn-unused-cli -DCMAKE_BUILD_TYPE:STRING=Release -S . -B ./build
 cmake --build ./build --config Release --target hyprlock -j`nproc 2>/dev/null || getconf _NPROCESSORS_CONF`
 ```
+
+To enable video backgrounds (requires mpv), add `-DWITH_VIDEO=ON` to the first command.
 
 Installation:
 ```sh

@@ -2,6 +2,7 @@
 #include "../Renderer.hpp"
 #include "../AsyncResourceManager.hpp"
 #include "../Framebuffer.hpp"
+#include "../VideoPlayer.hpp"
 #include "../../core/hyprlock.hpp"
 #include "../../helpers/Log.hpp"
 #include "../../helpers/MiscFunctions.hpp"
@@ -15,6 +16,7 @@
 CBackground::CBackground() {
     blurredFB        = makeUnique<CFramebuffer>();
     pendingBlurredFB = makeUnique<CFramebuffer>();
+    m_videoPlayer    = makeUnique<CVideoPlayer>();
 }
 
 CBackground::~CBackground() {
@@ -42,6 +44,8 @@ static std::string runAndGetPath(const std::string& reloadCommand) {
 void CBackground::configure(const std::unordered_map<std::string, std::any>& props, const SP<COutput>& pOutput) {
     reset();
 
+    std::string videoPath;
+
     try {
         color             = std::any_cast<Hyprlang::INT>(props.at("color"));
         blurPasses        = std::any_cast<Hyprlang::INT>(props.at("blur_passes"));
@@ -52,6 +56,7 @@ void CBackground::configure(const std::unordered_map<std::string, std::any>& pro
         brightness        = std::any_cast<Hyprlang::FLOAT>(props.at("brightness"));
         contrast          = std::any_cast<Hyprlang::FLOAT>(props.at("contrast"));
         path              = std::any_cast<Hyprlang::STRING>(props.at("path"));
+        videoPath         = std::any_cast<Hyprlang::STRING>(props.at("video"));
         reloadCommand     = std::any_cast<Hyprlang::STRING>(props.at("reload_cmd"));
         reloadTime        = std::any_cast<Hyprlang::INT>(props.at("reload_time"));
 
@@ -67,6 +72,8 @@ void CBackground::configure(const std::unordered_map<std::string, std::any>& pro
     outputPort   = pOutput->stringPort;
     transform    = wlTransformToHyprutils(invertTransform(pOutput->transform));
     scResourceID = CAsyncResourceManager::resourceIDForScreencopy(pOutput->stringPort);
+
+    m_videoPlayer->load(videoPath, outputPort, viewport, [this](const CFramebuffer& frame) { blur(frame, blurPasses); });
 
     g_pAnimationManager->createAnimation(0.f, crossFadeProgress, g_pConfigManager->m_AnimationTree.getConfig("fadeIn"));
 
@@ -191,21 +198,30 @@ void CBackground::renderToFB(const CTexture& tex, CFramebuffer& fb, int passes, 
 
     g_pRenderer->renderTexture(TEXBOX, tex, 1.0, 0, applyTransform ? transform : HYPRUTILS_TRANSFORM_NORMAL);
 
-    if (blurPasses > 0)
-        g_pRenderer->blurFB(fb,
-                            CRenderer::SBlurParams{
-                                .size              = blurSize,
-                                .passes            = passes,
-                                .noise             = noise,
-                                .contrast          = contrast,
-                                .brightness        = brightness,
-                                .vibrancy          = vibrancy,
-                                .vibrancy_darkness = vibrancy_darkness,
-                            });
+    blur(fb, passes);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
 }
 
+void CBackground::blur(const CFramebuffer& fb, int passes) {
+    if (passes <= 0)
+        return;
+
+    g_pRenderer->blurFB(fb,
+                        CRenderer::SBlurParams{
+                            .size              = blurSize,
+                            .passes            = passes,
+                            .noise             = noise,
+                            .contrast          = contrast,
+                            .brightness        = brightness,
+                            .vibrancy          = vibrancy,
+                            .vibrancy_darkness = vibrancy_darkness,
+                        });
+}
+
 bool CBackground::draw(const SRenderData& data) {
+    if (m_videoPlayer->draw())
+        return false;
+
     updatePrimaryAsset();
     updatePendingAsset();
 

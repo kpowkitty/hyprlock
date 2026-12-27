@@ -262,6 +262,7 @@ void CConfigManager::init() {
     m_config.addSpecialCategory("background", Hyprlang::SSpecialCategoryOptions{.key = nullptr, .anonymousKeyBased = true});
     m_config.addSpecialConfigValue("background", "monitor", Hyprlang::STRING{""});
     m_config.addSpecialConfigValue("background", "path", Hyprlang::STRING{""});
+    m_config.addSpecialConfigValue("background", "video", Hyprlang::STRING{""});
     m_config.addSpecialConfigValue("background", "color", Hyprlang::INT{0xFF111111});
     m_config.addSpecialConfigValue("background", "blur_size", Hyprlang::INT{8});
     m_config.addSpecialConfigValue("background", "blur_passes", Hyprlang::INT{0});
@@ -415,6 +416,7 @@ std::vector<CConfigManager::SWidgetConfig> CConfigManager::getWidgetConfigs() {
             .monitor = std::any_cast<Hyprlang::STRING>(m_config.getSpecialConfigValue("background", "monitor", k.c_str())),
             .values = {
                 {"path", m_config.getSpecialConfigValue("background", "path", k.c_str())},
+                {"video", m_config.getSpecialConfigValue("background", "video", k.c_str())},
                 {"color", m_config.getSpecialConfigValue("background", "color", k.c_str())},
                 {"blur_size", m_config.getSpecialConfigValue("background", "blur_size", k.c_str())},
                 {"blur_passes", m_config.getSpecialConfigValue("background", "blur_passes", k.c_str())},

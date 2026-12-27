@@ -113,6 +113,14 @@ add_executable(hyprlock ${SRCFILES})
 target_link_libraries(hyprlock PRIVATE ${PAM_LIB} rt Threads::Threads PkgConfig::deps
                                        OpenGL::EGL OpenGL::GLES3)
 
+option(WITH_VIDEO "Support video backgrounds (requires libmpv)" OFF)
+message(STATUS "Video backgrounds: ${WITH_VIDEO}")
+if(WITH_VIDEO)
+  pkg_check_modules(mpv REQUIRED IMPORTED_TARGET mpv>=2.0.0)
+  target_link_libraries(hyprlock PRIVATE PkgConfig::mpv)
+  target_compile_definitions(hyprlock PRIVATE WITH_VIDEO)
+endif()
+
 # protocols
 pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
 message(STATUS "Found wayland-protocols at ${WAYLAND_PROTOCOLS_DIR}")

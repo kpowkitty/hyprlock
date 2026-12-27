@@ -14,6 +14,7 @@
 
 struct SPreloadedAsset;
 class COutput;
+class CVideoPlayer;
 
 class CBackground : public IWidget {
   public:
@@ -37,6 +38,7 @@ class CBackground : public IWidget {
 
     void            renderRect(CHyprColor color);
     void            renderToFB(const CTexture& text, CFramebuffer& fb, int passes, bool applyTransform = false);
+    void            blur(const CFramebuffer& fb, int passes);
 
     void            onReloadTimerUpdate();
     void            plantReloadTimer();
@@ -44,6 +46,8 @@ class CBackground : public IWidget {
 
   private:
     AWP<CBackground> m_self;
+
+    UP<CVideoPlayer> m_videoPlayer;
 
     // if needed
     UP<CFramebuffer>                blurredFB;
